@@ -2,7 +2,7 @@
 name: refine-loop
 description: |
   プラン承認後に「ブランチrename → TDD実装 → /simplify整理 → コミット&PR作成
-  → Greptileレビュー待ち → 推奨指摘の自動修正 → push → Greptileのインラインコメントへ
+  → k9-botレビュー待ち → 推奨指摘の自動修正 → push → k9-botのインラインコメントへ
   対応可否をスレッド返信」を1パスで自動実行するスキル。
   プランモードを終了して一連のリファインフローを回す。
   「/refine-loop」で起動。プランが承認済みで自動で最後まで通したい場合にトリガー。
@@ -76,32 +76,32 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Task, Skill
    ```
 4. **PR作成はゴールではなく通過点。「完了」扱いで停止せず、必ずステップ4へ進む**
 
-### ステップ4: Greptileレビューのトリガー & レビュー待ち
+### ステップ4: k9-botレビューのトリガー & レビュー待ち
 
-取得・待機の詳細手順は [`review-greptile/references/greptile-api.md`](../review-greptile/references/greptile-api.md) に従う。`{owner}/{repo}` は上記コンテキストの「リポジトリ情報」、`{pr}` はステップ3で捕捉したPR番号を実値で埋める。
+取得・待機の詳細手順は [`review-k9/references/k9-api.md`](../review-k9/references/k9-api.md) に従う。`{owner}/{repo}` は上記コンテキストの「リポジトリ情報」、`{pr}` はステップ3で捕捉したPR番号を実値で埋める。
 
-1. **ベースラインを空にする**（新規PRのため既存Greptileコメントは無い）。リファレンス §2 の `STATE_DIR` / `snapshot()` を定義したうえで:
+1. **ベースラインを空にする**（新規PRのため既存k9-botコメントは無い）。リファレンス §2 の `STATE_DIR` / `snapshot()` を定義したうえで:
 
    ```bash
    : > "$STATE_DIR/baseline.txt"
    ```
 
-2. **レビューをトリガーする**。Greptileは `@greptileai` メンションがないとレビューを開始しない場合があるため、PR作成直後にメンションコメントを投稿する:
+2. **レビューをトリガーする**。リファレンス §1.1 のとおり、k9-botはDraft PRを自動ではレビューしない。ステップ3でPRをDraftとして作成しているため、PR作成直後に `/review` コメントを投稿する:
 
    ```bash
-   gh pr comment {pr} --body "@greptileai review"
+   gh pr comment {pr} --body "/review"
    ```
 
 3. **完了を待つ**。リファレンス §4 のポーリングループを **`Bash`ツールの `run_in_background: true`** で実行する（foregroundの `sleep` はハーネスにブロックされるため必須）。30秒間隔・最大30回＝15分でタイムアウトする。
 
-   - 出力に `GREPTILE_READY` が現れたら次へ進む
-   - `GREPTILE_TIMEOUT` の場合 → 「Greptileのレビューが時間内に付かなかった」と警告し、**ステップ5〜7をスキップして正常終了**（PRはpush済みで残る。最終サマリでPR URLを報告）
+   - 出力に `K9_READY` が現れたら次へ進む
+   - `K9_TIMEOUT` の場合 → 「k9-botのレビューが時間内に付かなかった」と警告し、**ステップ5〜7をスキップして正常終了**（PRはpush済みで残る。最終サマリでPR URLを報告）
 
 4. **本文を取得する**。リファレンス §5 に従い、サマリ（`issues/{pr}/comments`）・インライン（`pulls/{pr}/comments`）・レビュー（`pulls/{pr}/reviews` のbody非空）の3ソースを取得する。**指摘0件のPRではインラインが0件・レビューbodyが空になり、サマリだけが唯一のレビュー結果になる**ため、サマリを必ず取得する。
 
 ### ステップ5: 推奨指摘の自動修正
 
-`/review-greptile` の分析ロジックを流用しますが、**ユーザー選択は待たず**「対応推奨」のみ自動適用します。
+`/review-k9` の分析ロジックを流用しますが、**ユーザー選択は待たず**「対応推奨」のみ自動適用します。
 
 1. 各インラインコメントについて、該当ファイルを `Read`（コメント行の前後20行程度）し、以下を判定:
    - **妥当性**: 指摘は正しいか
@@ -112,7 +112,7 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Task, Skill
    **サマリ・レビュー本文も同じ基準で分析する。** リファレンス §6 のとおり、インラインコメントが0件でもサマリ本文に具体的な指摘が含まれることがあるため、必ず読んで指摘を抽出し、番号を振って判定する。
 2. 分析レポートを **表示のみ**（選択は待たない）:
    ```markdown
-   # Greptileレビュー分析レポート
+   # k9-botレビュー分析レポート
    **PR:** #123 - タイトル
    **コメント数:** X件 | **推奨対応:** Y件 | **推奨スキップ:** Z件
 
@@ -125,7 +125,7 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Task, Skill
    **指摘:** ...
    **分析:** ...
    ```
-   サマリ・トップレベルレビュー（ファイル参照なし）は「総括コメント（Greptileサマリ）」として別セクションに記載。
+   サマリ・トップレベルレビュー（ファイル参照なし）は「総括コメント（k9-botサマリ）」として別セクションに記載。
 3. **「対応推奨」と判定したコメントのみ** `Edit` で自動修正する。修正はコメントが指摘する範囲のみ（スコープ外のリファクタリングは禁止）。
 4. **全件「スキップ推奨」or コメント0件**の場合 → 修正・追加コミット・pushはスキップする。インラインコメントがあれば「対応見送り」の理由をステップ7でスレッド返信し、インラインが0件（サマリのみ）ならGitHubへの投稿は行わず最終サマリでユーザーに報告する。
 5. 修正後、ステップ1のテストを再実行し、カバレッジ80%以上を再確認。修正でテストが壊れたら最小限の修正で回復させる。**回復不能な場合は push せず**、状況を報告して中断。
@@ -138,9 +138,9 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Task, Skill
    git push
    ```
 
-### ステップ7: Greptileへの返信
+### ステップ7: k9-botへの返信
 
-push完了後、[`review-greptile/references/greptile-api.md`](../review-greptile/references/greptile-api.md) の **§7** に従い、**Greptileが投稿したコメントに限り**対応可否と理由を返信する。ユーザー確認は挟まない。
+push完了後、[`review-k9/references/k9-api.md`](../review-k9/references/k9-api.md) の **§7** に従い、**k9-botが投稿したコメントに限り**対応可否と理由を返信する。ユーザー確認は挟まない。
 
 1. リファレンス §7.1 で既返信スレッドを除外する
 2. **インラインコメント** → `pulls/{pr}/comments/{comment_id}/replies` へスレッド返信（§7.2）。「対応しました」/「対応見送り」＋理由1〜2文
@@ -152,8 +152,8 @@ push完了後、[`review-greptile/references/greptile-api.md`](../review-greptil
 ```markdown
 ## refine-loop 完了
 - PR: #123 <URL> (Draft)
-- Greptile: 推奨対応 Y件修正 / スキップ Z件
-- Greptileへの返信: インラインスレッド N件（PRコメントは投稿しない）
+- k9-bot: 推奨対応 Y件修正 / スキップ Z件
+- k9-botへの返信: インラインスレッド N件（PRコメントは投稿しない）
 - サマリ由来の指摘: <対応可否と理由。無ければ「なし」>
 - テスト: グリーン / カバレッジ XX%
 ```
@@ -162,16 +162,16 @@ push完了後、[`review-greptile/references/greptile-api.md`](../review-greptil
 
 - **PRは常にDraftとして作成し、refine-loop完了後もDraftのまま維持する（Ready for reviewへの自動変更はしない）**
 - **PR作成・コミットを「タスク完了」扱いにして停止しない**
-- **返信するのはGreptileが投稿したコメントのみ。人間のコメント・他のbotのコメントには絶対に返信しない**
-- **返信はインラインコメントへのスレッド返信のみ。`@greptileai review` のトリガー以外にPRコメントを投稿しない**
+- **返信するのはk9-botが投稿したコメントのみ。人間のコメント・他のbotのコメントには絶対に返信しない**
+- **返信はインラインコメントへのスレッド返信のみ。`/review` のトリガー以外にPRコメントを投稿しない**
 - 既に自分が返信済みのスレッドには再返信しない
 - 返信は修正のpush完了後に行う（返信内容と実際のコードを一致させるため）
 - すべてのコミットメッセージは英語・Claudeの共著フッターを追加しない（既存スキル継承）
 - 各コミットはアトミックで独立してリバート可能であること
 - PRタイトル/本文・ユーザーへの出力は日本語
 - ブランチ比較は常に `origin/main`
-- **1パスのみ**（Greptile再レビューの反復はしない）
-- Greptile指摘の修正はコメントが指摘する範囲のみ（スコープ外リファクタ禁止、Greptileのコメント以外は対象外）
+- **1パスのみ**（k9-bot再レビューの反復はしない）
+- k9-bot指摘の修正はコメントが指摘する範囲のみ（スコープ外リファクタ禁止、k9-botのコメント以外は対象外）
 - 各段階でテストグリーン・カバレッジ80%以上を維持。回復不能な失敗時は push せず中断して報告
 
 ---
@@ -186,7 +186,7 @@ push完了後、[`review-greptile/references/greptile-api.md`](../review-greptil
 - [`/rename-branch`](../rename-branch/SKILL.md) - プラン要約からブランチ名を生成しrename（ステップ0.7で呼び出し）
 - [`/revise-loop`](../revise-loop/SKILL.md) - PR作成後に仕様変更が出た場合の後段スキル（ブランチ維持・PR本文を編集で更新）
 - `/simplify` - 変更コードのリファクタリング（ビルトイン、`Skill`ツールで起動・自動修正）
-- [`/review-greptile`](../review-greptile/SKILL.md) - Greptileコメント取得・分類ロジックの流用元
+- [`/review-k9`](../review-k9/SKILL.md) - k9-botコメント取得・分類ロジックの流用元
 
 ### ドキュメント
-- [`greptile-api`](../review-greptile/references/greptile-api.md) - Greptileコメントの取得・待機・返信のAPI手順（ステップ4・5・7）
+- [`k9-api`](../review-k9/references/k9-api.md) - k9-botコメントの取得・待機・返信のAPI手順（ステップ4・5・7）
