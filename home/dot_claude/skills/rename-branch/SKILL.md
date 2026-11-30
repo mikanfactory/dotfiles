@@ -38,7 +38,7 @@ model: Sonnet
 2. プランの **Context セクションと見出し** から変更の本質を1行で要約
 3. 要約を英語kebab-caseの `<description>` に変換:
    - 25文字以内目安、**40文字を超えない**
-   - 動詞 + 対象の形を優先（例: `add-rename-branch-skill`, `fix-greptile-polling`, `refactor-auth-flow`）
+   - 動詞 + 対象の形を優先（例: `add-rename-branch-skill`, `fix-k9-polling`, `refactor-auth-flow`）
    - 小文字英数字とハイフンのみ。記号・日本語は含めない
 4. プレフィックスを決定:
    - 上記コンテキストの「git config user.name」が非空ならそれを使用
