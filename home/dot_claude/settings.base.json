@@ -58,7 +58,7 @@
       "Bash(git rebase *)"
     ]
   },
-  "model": "fable",
+  "model": "claude-fable-5-2",
   "enabledMcpjsonServers": [],
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
