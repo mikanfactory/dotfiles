@@ -70,7 +70,19 @@
     "slack@anthropic-plugin-directory": true
   },
   "mcpServers": {},
-  "hooks": {},
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.claude/hooks/herdr-workspace-title.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "env": {
     "NIPPO_REPORTS_DIR": "reports"
   },
