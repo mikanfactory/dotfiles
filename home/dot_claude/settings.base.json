@@ -3,7 +3,6 @@
     "defaultMode": "plan",
     "useAutoModeDuringPlan": true,
     "allow": [
-      "Bash",
       "Read",
       "Edit",
       "Skill",
@@ -58,7 +57,7 @@
       "Bash(git rebase *)"
     ]
   },
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-6",
   "enabledMcpjsonServers": [],
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
