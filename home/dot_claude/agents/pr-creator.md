@@ -15,7 +15,7 @@ model: sonnet
    - `.github/PULL_REQUEST_TEMPLATE/default.md`
    - `docs/PULL_REQUEST_TEMPLATE.md`
    - `PULL_REQUEST_TEMPLATE.md`
-3. **変更分析**: `git diff origin/main...HEAD --stat`とコミットログから変更内容を把握
+3. **変更分析**: `git diff origin/<default>...HEAD --stat`とコミットログから変更内容を把握
 4. **タイトル・説明文生成**: テンプレートに従い、[`writing-style`](../skills/create-pr/references/writing-style.md) の文体で日本語のPRタイトルと説明文を生成する。生成前に必ずこのファイル（`~/.claude/skills/create-pr/references/writing-style.md`）を読む
 5. **PR作成**: `gh pr create`でPRを作成
 6. **結果報告**: PR URLを表示し、含まれた内容を要約
@@ -73,9 +73,9 @@ EOF
 
 ## 制約
 
-- **ブランチ比較は常に`origin/main`を使用すること**（`main`や`local main`ではなく）
-  - diff: `git diff origin/main...HEAD`
-  - log: `git log origin/main..HEAD`
+- **ブランチ比較は常にリモートのデフォルトブランチ`origin/<default>`を使用すること**（ローカルの`main`などではなく）。`<default>`は呼び出し元から渡された値を使い、なければ`git symbolic-ref --short refs/remotes/origin/HEAD`の出力（`origin/<default>`の形）を使う
+  - diff: `git diff origin/<default>...HEAD`
+  - log: `git log origin/<default>..HEAD`
 - **PRタイトルと説明文の内容は日本語で記述すること**（テンプレートの見出しは英語のまま保持）
 - 変更を自動的にプッシュしない; `gh pr create`に任せる
 - PR作成が失敗した場合、エラーを表示して解決策を提案

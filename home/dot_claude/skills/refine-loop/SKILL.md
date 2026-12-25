@@ -14,7 +14,7 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Task, Skill
 - 現在のgitステータス: !`git status`
 - 現在のブランチ: !`git branch --show-current`
 - デフォルトブランチ: !`git remote show origin 2>/dev/null | grep 'HEAD branch' | awk '{print $NF}' || echo "main"`
-- デフォルトブランチとこのブランチの差分: !`git diff origin/main...HEAD --stat 2>/dev/null || echo "差分なし"`
+- デフォルトブランチとこのブランチの差分: !`git diff "$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)"...HEAD --stat 2>/dev/null || echo "差分なし"`
 - リポジトリルート: !`git rev-parse --show-toplevel 2>/dev/null || pwd`
 - リポジトリ情報（owner/repo）: !`gh repo view --json nameWithOwner --jq '.nameWithOwner' 2>/dev/null || echo "不明"`
 - gh認証状態: !`gh auth status 2>&1 | head -3 || echo "未認証"`
@@ -169,7 +169,7 @@ push完了後、[`review-k9/references/k9-api.md`](../review-k9/references/k9-ap
 - すべてのコミットメッセージは英語・Claudeの共著フッターを追加しない（既存スキル継承）
 - 各コミットはアトミックで独立してリバート可能であること
 - PRタイトル/本文・ユーザーへの出力は日本語
-- ブランチ比較は常に `origin/main`
+- ブランチ比較は上記コンテキストのデフォルトブランチ（`origin/<default>`）
 - **1パスのみ**（k9-bot再レビューの反復はしない）
 - k9-bot指摘の修正はコメントが指摘する範囲のみ（スコープ外リファクタ禁止、k9-botのコメント以外は対象外）
 - 各段階でテストグリーン・カバレッジ80%以上を維持。回復不能な失敗時は push せず中断して報告
