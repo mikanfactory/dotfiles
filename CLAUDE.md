@@ -102,3 +102,7 @@ git push
 - Template files can use `{{ .machineId }}` to conditionally include machine-specific configurations
 - Files listed in `home/.chezmoiignore` are not managed by chezmoi
 - On new machine setup: `chezmoi init --apply mikanfactory/dotfiles`
+
+## コミット後の手順
+
+- このリポジトリで commit を依頼されたら、続けて `git push` と `chezmoi update` まで実行し、それぞれの結果を報告する
